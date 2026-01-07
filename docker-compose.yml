@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  chat-app:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      SERVER_ID: ${SERVER_ID:-docker-server-01}
+      NODE_ENV: ${NODE_ENV:-development}
+      # GCP
+      GCP_PROJECT_ID: ${GCP_PROJECT_ID:-}
+      GCP_TOPIC: ${GCP_TOPIC:-}
+      GCP_SUBSCRIPTION: ${GCP_SUBSCRIPTION:-}
+      # AWS
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_SNS_TOPIC_ARN: ${AWS_SNS_TOPIC_ARN:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      # Azure
+      AZURE_SERVICEBUS_CONNECTION: ${AZURE_SERVICEBUS_CONNECTION:-}
+      AZURE_QUEUE: ${AZURE_QUEUE:-}
+    volumes:
+      # Mount service account JSON for GCP if available
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/app/gcp-key.json:ro
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /app/gcp-key.json
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

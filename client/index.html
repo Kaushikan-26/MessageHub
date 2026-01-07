@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MessageHub - Multi-Cloud Chat</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Segoe UI', sans-serif; background:#fef3c7; height:100vh; display:flex; }
+
+.container { display:flex; width:100%; height:100vh; }
+
+.sidebar {
+  width:30%; background:#fff; border-right:2px solid #fbbf24; overflow-y:auto; display:flex; flex-direction:column;
+  padding:0;
+}
+
+.tabs {
+  display:flex; background:#fbbf24; border-bottom:2px solid #f59e0b;
+}
+
+.tab {
+  flex:1; padding:12px; text-align:center; cursor:pointer; border:none; background:transparent;
+  font-weight:bold; color:#333; transition:background 0.2s; border-bottom:3px solid transparent;
+}
+
+.tab:hover { background:#fcd34d; }
+.tab.active { background:#fbbf24; border-bottom-color:#d97706; background:#fcd34d; }
+
+.sidebar-header {
+  background:#f59e0b; color:#fff; padding:15px; font-weight:bold; font-size:18px; text-align:center;
+}
+
+.sidebar-content { flex:1; padding:10px; overflow-y:auto; }
+.sidebar-content.hidden { display:none; }
+
+.contact {
+  padding:12px; border-bottom:1px solid #f0f0f0; cursor:pointer; transition:background 0.2s;
+  border-left:4px solid transparent; user-select:none;
+}
+
+.contact:hover { background:#fef3c7; }
+.contact.active { background:#fef3c7; border-left-color:#f59e0b; font-weight:bold; }
+.contact-name { font-weight:500; }
+.contact-status { font-size:11px; color:#999; margin-top:3px; }
+
+.chat {
+  flex:1; display:flex; flex-direction:column; background:#fef3c7;
+}
+
+.header {
+  background:#f59e0b; color:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center;
+  box-shadow:0 4px 8px rgba(0,0,0,0.1);
+}
+
+.header-info h3 { margin:0; font-size:18px; }
+.header-info small { color:#fff; font-size:12px; opacity:0.9; }
+
+.status-badge { 
+  padding:6px 14px; border-radius:20px; font-size:12px; font-weight:bold;
+  background:rgba(255,255,255,0.2); color:#fff;
+}
+
+.messages {
+  flex:1; padding:15px; overflow-y:auto; display:flex; flex-direction:column;
+}
+
+.msg-group { margin-bottom:10px; }
+.msg-timestamp { text-align:center; color:#999; font-size:11px; margin:10px 0; }
+
+.msg {
+  padding:10px 14px; border-radius:8px; margin:3px 0; word-wrap:break-word; max-width:60%;
+  display:flex; align-items:flex-end; gap:5px;
+}
+
+.me {
+  background:#fcd34d; margin-left:auto; flex-direction:row-reverse; color:#333;
+}
+
+.other {
+  background:#fff; margin-right:auto;
+}
+
+.tick {
+  font-size:12px; color:#666; min-width:20px; text-align:right;
+}
+
+.tick.sent { color:#999; }
+.tick.delivered { color:#4fc3f7; }
+.tick.read { color:#0084ff; font-weight:bold; }
+
+.footer {
+  display:flex; padding:12px; gap:8px; background:#fff; border-top:2px solid #fbbf24;
+  align-items:flex-end;
+}
+
+#msg {
+  flex:1; padding:12px; border:2px solid #fbbf24; border-radius:6px; resize:none; max-height:100px;
+  font-family:inherit; font-size:14px;
+}
+
+#msg:focus { outline:none; border-color:#f59e0b; }
+
+button {
+  padding:12px 24px; background:#f59e0b; color:#fff; border:none; border-radius:6px;
+  cursor:pointer; font-weight:bold; transition:background 0.2s;
+}
+
+button:hover { background:#d97706; }
+button:active { transform:scale(0.98); }
+
+.login-prompt {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); 
+  background:white; padding:30px; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,0.2);
+  z-index:100; text-align:center; border:3px solid #fbbf24;
+}
+
+.login-prompt h2 { color:#f59e0b; }
+.login-prompt input {
+  padding:10px; border:2px solid #fbbf24; border-radius:6px; width:100%; margin:10px 0;
+}
+
+.login-prompt input:focus { outline:none; border-color:#f59e0b; }
+.login-prompt button { width:100%; }
+
+.empty-chat {
+  flex:1; display:flex; align-items:center; justify-content:center; color:#999; text-align:center;
+  padding:20px;
+}
+
+.settings-panel { padding:15px; }
+.setting-item { padding:12px; border-bottom:1px solid #f0f0f0; display:flex; justify-content:space-between; align-items:center; }
+.setting-label { font-weight:500; }
+
+.status-panel { padding:15px; }
+.status-item { padding:12px; background:#fff; margin:8px 0; border-radius:6px; border-left:4px solid #f59e0b; }
+
+.calls-panel { padding:15px; text-align:center; color:#999; }
+.call-item { padding:12px; background:#fff; margin:8px 0; border-radius:6px; display:flex; justify-content:space-between; align-items:center; }
+
+.group-tag { 
+  background:#fcd34d; color:#333; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:5px;
+}
+</style>
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="sidebar">
+    <div class="sidebar-header">💬 MessageHub</div>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('chats')">💬 Chats</button>
+      <button class="tab" onclick="switchTab('groups')">👥 Groups</button>
+      <button class="tab" onclick="switchTab('search')">🔍 Search</button>
+    </div>
+    
+    <div class="sidebar-content" id="chatsTab">
+      <div style="padding:10px; border-bottom:2px solid #fbbf24;">
+        <input id="newContact" placeholder="Add contact..." style="width:100%; padding:8px; border:2px solid #fbbf24; border-radius:4px;">
+      </div>
+      <ul id="contacts" style="list-style:none; padding:0; margin:0;"></ul>
+    </div>
+
+    <div class="sidebar-content hidden" id="groupsTab">
+      <div style="padding:10px; border-bottom:2px solid #fbbf24;">
+        <input id="groupName" placeholder="Group name..." style="width:100%; padding:8px; border:2px solid #fbbf24; border-radius:4px; margin-bottom:8px;">
+        <button onclick="createGroup()" style="width:100%; padding:8px;">Create Group</button>
+      </div>
+      <ul id="groups" style="list-style:none; padding:0; margin:0;"></ul>
+    </div>
+
+    <div class="sidebar-content hidden" id="searchTab">
+      <div style="padding:10px; border-bottom:2px solid #fbbf24;">
+        <input id="searchInput" placeholder="Search messages..." style="width:100%; padding:8px; border:2px solid #fbbf24; border-radius:4px;" oninput="searchMessages()">
+      </div>
+      <div id="searchResults" style="padding:10px;"></div>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="header" id="status">
+      <div class="header-info">
+        <h3 id="chatName">Select a chat</h3>
+        <small id="chatStatus"></small>
+      </div>
+      <div class="status-badge" id="cloudStatus">Connecting...</div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="footer">
+      <textarea id="msg" placeholder="Type message..." rows="1"></textarea>
+      <button onclick="send()">Send</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+const socket = io();
+let me = "";
+let current = "";
+const contacts = {};
+const messageCache = {};
+
+// Auto-resize textarea
+document.getElementById('msg').addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+// Login prompt
+function promptLogin() {
+  const name = prompt("Enter your user ID (e.g., alice, bob):", "alice");
+  if(!name) return promptLogin();
+  me = name.trim();
+  socket.emit("login", me);
+  document.getElementById('chatStatus').textContent = `Logged in as ${me}`;
+}
+
+socket.on("connect", () => {
+  document.getElementById('cloudStatus').textContent = "🟢 Connected";
+  document.getElementById('cloudStatus').style.background = "rgba(76, 175, 80, 0.3)";
+  promptLogin();
+});
+
+socket.on("disconnect", () => {
+  document.getElementById('cloudStatus').textContent = "🔴 Offline";
+  document.getElementById('cloudStatus').style.background = "rgba(244, 67, 54, 0.3)";
+});
+
+socket.on("login-success", (user) => {
+  console.log(`Successfully logged in as ${user}`);
+});
+
+function addContact(name) {
+  if(contacts[name]) return; // already exists
+  
+  contacts[name] = { lastMessage: "", unread: 0 };
+  messageCache[name] = [];
+  renderContacts();
+}
+
+function renderContacts() {
+  const ul = document.getElementById('contacts');
+  ul.innerHTML = '';
+  Object.keys(contacts).sort().forEach(name => {
+    const li = document.createElement('li');
+    li.className = 'contact' + (current === name ? ' active' : '');
+    li.onclick = () => selectChat(name);
+    li.innerHTML = `
+      <div class="contact-name">${name}</div>
+      <div class="contact-status">${contacts[name].lastMessage || 'No messages'}</div>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function selectChat(name) {
+  current = name;
+  document.getElementById('chatName').textContent = name;
+  document.getElementById('chatStatus').textContent = 'Last message: just now';
+  document.getElementById('msg').focus();
+  renderMessages();
+  renderContacts();
+}
+
+function send() {
+  if(!current) return alert("Select a contact first");
+  const text = document.getElementById('msg').value.trim();
+  if(!text) return;
+  
+  const isGroup = contacts[current] && contacts[current].isGroup;
+  
+  const msg = {
+    from: me,
+    to: current,
+    text: text,
+    timestamp: Date.now(),
+    status: "sent",
+    isGroup: isGroup
+  };
+  
+  console.log('Sending message:', msg);
+  
+  // Send to backend - use group-message for groups, private-message for direct chats
+  if(isGroup) {
+    socket.emit("group-message", msg);
+  } else {
+    socket.emit("private-message", msg);
+  }
+  
+  addMessageToCache(me, current, msg);
+  document.getElementById('msg').value = "";
+  document.getElementById('msg').style.height = 'auto';
+  renderMessages();
+}
+
+function addMessageToCache(from, to, msg) {
+  const chatKey = from === me ? to : from;
+  if(!messageCache[chatKey]) messageCache[chatKey] = [];
+  messageCache[chatKey].push(msg);
+  
+  contacts[chatKey].lastMessage = msg.text.substring(0, 40);
+}
+
+function renderMessages() {
+  const container = document.getElementById('messages');
+  const cache = messageCache[current] || [];
+  
+  if(cache.length === 0) {
+    container.innerHTML = '<div class="empty-chat">No messages yet. Start the conversation!</div>';
+    return;
+  }
+  
+  container.innerHTML = '';
+  cache.forEach(msg => {
+    const isMe = msg.from === me;
+    const d = document.createElement('div');
+    d.className = 'msg ' + (isMe ? 'me' : 'other');
+    
+    let tickHtml = '✓';
+    if(msg.status === 'delivered') tickHtml = '✓✓';
+    if(msg.status === 'read') tickHtml = '✓✓';
+    
+    const time = new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    
+    d.innerHTML = `
+      <div style="flex:1;">
+        ${msg.text}
+        <small style="display:block; font-size:11px; margin-top:3px; color:#999;">
+          ${time}
+        </small>
+      </div>
+      ${isMe ? `<div class="tick ${msg.status || 'sent'}">${tickHtml}</div>` : ''}
+    `;
+    
+    container.appendChild(d);
+  });
+  
+  container.scrollTop = container.scrollHeight;
+}
+
+// Handle incoming messages
+socket.on("message", (m) => {
+  console.log('Received message from', m.from, 'to', me, ':', m.text);
+  
+  // Auto-add sender as contact if new
+  if(!contacts[m.from]) {
+    addContact(m.from);
+  }
+  
+  addMessageToCache(m.from, me, m);
+  
+  if(current === m.from) {
+    renderMessages();
+  }
+  
+  renderContacts();
+});
+
+socket.on("read", (m) => {
+  // update message status in cache
+  const cache = messageCache[current] || [];
+  const msg = cache.find(msg => msg.timestamp === m.timestamp);
+  if(msg) msg.status = 'read';
+  renderMessages();
+});
+
+socket.on("lastseen", (data) => {
+  console.log(`${data.user} was last seen at ${new Date(data.time).toLocaleString()}`);
+});
+
+// Allow adding contacts from sidebar input
+document.getElementById('newContact').addEventListener('keypress', (e) => {
+  if(e.key === 'Enter') {
+    const name = e.target.value.trim();
+    if(name) {
+      addContact(name);
+      e.target.value = '';
+      selectChat(name);
+    }
+  }
+});
+
+// TAB SWITCHING FUNCTIONS
+function switchTab(tabName) {
+  // Hide all tabs
+  document.getElementById('chatsTab').classList.add('hidden');
+  document.getElementById('groupsTab').classList.add('hidden');
+  document.getElementById('searchTab').classList.add('hidden');
+  
+  // Remove active class from all tabs
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  
+  // Show selected tab
+  document.getElementById(tabName + 'Tab').classList.remove('hidden');
+  
+  // Mark tab as active
+  event.target.classList.add('active');
+  
+  // Load data for tab
+  if(tabName === 'groups') loadGroupsList();
+  if(tabName === 'search') document.getElementById('searchInput').focus();
+}
+
+function createGroup() {
+  const groupName = document.getElementById('groupName').value.trim();
+  if(!groupName) {
+    alert('Enter a group name');
+    return;
+  }
+  
+  // Create group object
+  const group = {
+    name: groupName,
+    members: [me],
+    id: 'group-' + Date.now()
+  };
+  
+  contacts[groupName] = { name: groupName, isGroup: true };
+  messageCache[groupName] = [];
+  
+  document.getElementById('groupName').value = '';
+  loadGroupsList();
+  selectChat(groupName);
+  alert('✅ Group "' + groupName + '" created! Add members by inviting them.');
+}
+
+function loadGroupsList() {
+  const groupsList = document.getElementById('groups');
+  const groups = Object.values(contacts).filter(c => c.isGroup);
+  
+  if(groups.length === 0) {
+    groupsList.innerHTML = '<li style="padding:20px; color:#999; text-align:center;">No groups yet. Create one above!</li>';
+    return;
+  }
+  
+  groupsList.innerHTML = groups.map(group => `
+    <li class="contact" onclick="selectChat('${group.name}')">
+      <div class="contact-name">👥 ${group.name}</div>
+      <div class="contact-status">Group chat</div>
+    </li>
+  `).join('');
+}
+
+function searchMessages() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const resultsDiv = document.getElementById('searchResults');
+  
+  if(!query) {
+    resultsDiv.innerHTML = '';
+    return;
+  }
+  
+  // Search in all messages
+  let results = [];
+  Object.keys(messageCache).forEach(contact => {
+    const messages = messageCache[contact] || [];
+    messages.forEach(msg => {
+      if(msg.text.toLowerCase().includes(query)) {
+        results.push({
+          contact: contact,
+          text: msg.text,
+          from: msg.from,
+          time: new Date(msg.timestamp).toLocaleString()
+        });
+      }
+    });
+  });
+  
+  if(results.length === 0) {
+    resultsDiv.innerHTML = '<p style="padding:20px; color:#999; text-align:center;">No messages found</p>';
+    return;
+  }
+  
+  resultsDiv.innerHTML = '<div style="padding:10px;"><strong>Found ' + results.length + ' messages:</strong></div>' + 
+    results.map(r => `
+      <div class="status-item" onclick="selectChat('${r.contact}')">
+        <div style="font-weight:bold;">${r.contact}</div>
+        <small style="color:#666;">${r.text.substring(0, 50)}...</small>
+        <small style="color:#999; display:block;">${r.time}</small>
+      </div>
+    `).join('');
+}
+</script>
+</body>
+</html>

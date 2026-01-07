@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "chat-app-483507",
+  "private_key_id": "53ab875dfa062c9ddff32c5503105bc87296f221",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDESu5HUD9XDQMo\nG6bMeLyDo12YUvjkAC0cPAeVF8byqe7J5iZDLKac6uzKp7H4UydQCUg8YT3e9x8v\nsTiseT0Jj3WheQpA7TOi2sN5YXR/pG+/ppZOeb0+Hgzx6X3IoVzjLK1JggEZCzrE\noUMUCvhZMsaPScyV69IFvRIEoKKiyflQDnzvVEa16Mlny/4wgaEkR4M2SgeERO9S\nT9sZY6KtV8PY8jMJGC2xuPi2ImBsTs/fT5XAG7veg0Se+14VaKgmPLmEQYL4GAt5\nmaSMG2R4nXb7KZlrxesrfFUrVoXklP4WvOUoQivPk1lVYUcNgqum0r2fyIP49EjX\nNL0n5qQhAgMBAAECggEAEsOidE79pRPNfNKq3uI+TBusbWymFf6V0VyEMYqOtkEM\nHoEJoJOGwFqdRPCjrMw/JnGitgHqNROcx7V6aFNlJDIycZuFYUhDjsJ4m/R222JT\n2+df+DO/RU5AWMpEH88cFuvdC1k6A2O9TBFp3QNA8x7tWAJ7JAxBXRLSQ367GVJI\nMDleRD3j7xEzmCIsjMsfQekn/v+9FD6MIg696vEN1Xi9/tFcfLqXjmNqNOszyarY\n/t2BbZU21Ag+pG6YYI3cyKxl1atlKqSsxoD6OZ35FOFo1HFhUXxJAqfxxZgoVCSz\nD7bXf9GC6wELx0jS+njWVBavUfLX9R83c7Q0jQSAaQKBgQDxoLA3YutndC1sXrsh\nKQmZRs6M35Lp830bAB3XYHV63Xr2ZTyMna0GXluWFQs5+G1pr0mlJ17nO5BhRIfO\nag9eHwGs0zrIc8L99JsD3tXjqpazWDzKLVmQF9ftI80uMAktB5yAd5iqDz8t+JeX\nv2UqvwCqzBjhKwy/4xjFy+oN2QKBgQDP9+rxKuJhaVUjf0fy9/wtw5RLA+xCaLwr\nBwx8/DzMyLap44QSM54EHjqkl/i23z3mkdQA+ADYXYpZVQmgkffk8ppWCEOTJjIw\no4tmkj4vijW/bbFWpeYZ9EGg9Gu0dixSftBAtDJCetPs6SHA8hwvA7gWrDn1zuSy\ndUEv2RsziQKBgQCkBqo5HxygoRxIydIMg7gxZgDHXupziMgvsReQ4rk9i+ZyJ21A\nI7WWci2IJ4b0dnGH4eeDhsOFA0lSzlvGwvbltPTFJqtr8jG3hfpJWVcncuFUpBy4\nPqrjB1ycbcZWiWNhPx59kzJ+l1UTVwNJjzMVHo5MY7qr+DZyeK6Tb4bWmQKBgGsZ\nS16DLS3pJrUvGQhg+PdAXx/6lzLj6PNnn+DFrTHws1DuH9eXyWppft3AfY7/jEsv\nEjSlgxnpohO7HUgZo8W9wglIHDStWO9/aYybB3dH/8HjZY4vxT3ccefHt6epq82Y\nDPslUTS3OGgq7v0EMctsaOMUMo0JzPCyPa28aquxAoGBAICiENs6YkI9ydmL7g9X\noaR0E9BQhbB2NeKAksMVf/0rys1+wCO69mDuENNsEN1j8xKTId3IWpqvizY5htM+\nlNOUeXcBu6Dp8+BWuwaRyLiZGUpyHnxdGtAvC96dtZMkn1r3H9pD7DzX/+mTxmba\nJMdw0Ykb4SorWBzJeJI8Di5c\n-----END PRIVATE KEY-----\n",
+  "client_email": "chat-app@chat-app-483507.iam.gserviceaccount.com",
+  "client_id": "102432788456463811081",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/chat-app%40chat-app-483507.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
